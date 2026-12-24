@@ -1,0 +1,35 @@
+# Peticiones de incidencias
+# <Space>Rs envía la petición del cursor · <Space>RE cambia de entorno
+# {{baseUrl}} está en http-client.env.json
+### Listar
+GET {{baseUrl}}/api/incidencias
+Accept: application/json
+
+
+### Listar Id
+GET {{baseUrl}}/api/incidencias/3
+Accept: application/json
+
+
+### Crear
+POST {{baseUrl}}/api/incidencias
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titulo": "stark solutions",
+  "estado":"ABIERTO"
+}
+
+### Borrar
+DELETE {{baseUrl}}/api/incidencias/1
+
+### Actualizar
+PUT {{baseUrl}}/api/incidencias/3
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titulo": "stark solutions",
+  "estado": "CERRADO"
+}
