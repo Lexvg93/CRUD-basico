@@ -1,6 +1,7 @@
 package com.incidencias;
 
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
@@ -20,60 +21,41 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class IncidenciaController {
 
-    
+    private final IncidenciaService servicio;
 
-    
-
-    private final List<Incidencia> incidencias = new ArrayList<>(List.of(
-            new Incidencia(1L, "No funciona el login", "ABIERTA"),
-            new Incidencia(2L, "Error al exportar", "CERRADA")
-            ));
-    
-    private final AtomicLong siguienteId = new AtomicLong(3);
+    public IncidenciaController(IncidenciaService servicio){
+        this.servicio = servicio;
+    }
 
 
     @GetMapping("/incidencias")
     public List<Incidencia> listar() {
-        return incidencias;
+        return servicio.listar();
     }   
 
     
     // {id} es la parte variable de la ruta
     @GetMapping("/incidencias/{id}")
     public ResponseEntity<Incidencia> listarPorId(@PathVariable Long id){
-      
-        // Recorre la lista hasta encontrar el id
-        for(Incidencia i : incidencias){
-          if(i.id().equals(id)){
-              return ResponseEntity.ok(i); //200 con la incidencia
-          }
-        }
-
-      return ResponseEntity.notFound().build(); //404 sin contenido
+        return servicio.buscarPorId(id)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+        
     }
 
    @PostMapping("/incidencias") 
     public ResponseEntity<Incidencia> crearIncidencia(@RequestBody NuevaIncidencia valor ){
-       // List<Long> valoresId = new ArrayList<>();
-       // for(Incidencia i : incidencias ){
-       //     valoresId.add(i.id());
-       // }
-       //
-       // valoresId.sort(Comparator.naturalOrder());
-       //
-       // long idNueva= valoresId.get(valoresId.size()-1)+1;
-
-       Incidencia nuevaIncidencia = new Incidencia(siguienteId.getAndIncrement(), valor.titulo(), valor.estado());
-
-        incidencias.add(nuevaIncidencia); 
-        return ResponseEntity.status(HttpStatus.CREATED).body(nuevaIncidencia);
+      Incidencia crearIncidencia = servicio.crear(valor);
+      return ResponseEntity
+                .created(URI.create("/api/incidencias/"+crearIncidencia.id()))
+                .body(crearIncidencia);
     }
 
 
    @DeleteMapping("/incidencias/{id}")
    public ResponseEntity<Void> borrar(@PathVariable Long id) {
-       boolean borrado = incidencias.removeIf(a -> a.id().equals(id));
-       if (borrado == true){
+       
+       if (servicio.borrar(id)){
            return ResponseEntity.noContent().build();
        }
            return ResponseEntity.notFound().build();
@@ -83,16 +65,10 @@ public class IncidenciaController {
 
    @PutMapping("/incidencias/{id}")
    public ResponseEntity<Incidencia> actualizar(@PathVariable Long id, @RequestBody NuevaIncidencia valor) {
-       Incidencia incidenciaActualizada = new Incidencia(id, valor.titulo(), valor.estado());
-
-       for (int i =0; i<incidencias.size(); i++){
-           if(incidencias.get(i).id().equals(id)){
-               incidencias.set(i, incidenciaActualizada);
-               return ResponseEntity.ok(incidenciaActualizada);
-           }
-       }
-
-       return ResponseEntity.notFound().build();
+      return servicio.actualizar(id, valor)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+       
    }
 }
 

@@ -1,4 +1,4 @@
 package com.incidencias;
 
-public record NuevaIncidencia(String titulo, String estado) {
+public record NuevaIncidencia(String titulo, TipoEstado estado) {
 }

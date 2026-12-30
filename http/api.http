@@ -7,7 +7,7 @@ Accept: application/json
 
 
 ### Listar Id
-GET {{baseUrl}}/api/incidencias/3
+GET {{baseUrl}}/api/incidencias/2
 Accept: application/json
 
 
@@ -17,8 +17,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "titulo": "${DB_PASSWORD} solutions",
-  "estado":"ABIERTO"
+  "titulo": "${DB_PASSWORD} solutions"  
 }
 
 ### Borrar
@@ -31,5 +30,5 @@ Accept: application/json
 
 {
   "titulo": "${DB_PASSWORD} solutions",
-  "estado": "CERRADO"
+  "estado": "CERRADA"
 }
